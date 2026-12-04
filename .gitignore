@@ -1,0 +1,16 @@
+# Gizli / kişisel: asla commit etme
+.env
+data/*
+!data/.gitkeep
+NOTES.md
+OSYM_TELEGRAM_BOT_PLAN.md
+
+# Python / araçlar
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/

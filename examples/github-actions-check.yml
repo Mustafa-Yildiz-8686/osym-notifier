@@ -1,0 +1,50 @@
+# GitHub Actions ile sunucusuz çalıştırma örneği (Docker kullanıyorsan GEREKMEZ).
+# Kullanmak için: repoyu ÖZEL (private) bir repoya kopyala, bu dosyayı .github/workflows/ altına taşı,
+# .gitignore'daki "data/*" satırını kaldır (state.json commit edilmeli) ve
+# TELEGRAM_BOT_TOKEN ile TELEGRAM_CHAT_IDS secret'larını ekle. Ayrıntı: README.
+
+name: ÖSYM duyuru kontrolü
+
+on:
+  schedule:
+    - cron: "0 9 * * *"   # 12:00 Europe/Istanbul (UTC+3)
+  workflow_dispatch:
+
+permissions:
+  contents: write          # data/state.json'u geri commit etmek için
+
+concurrency:
+  group: osym-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Kur
+        run: pip install .
+
+      - name: Çalıştır
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
+        run: python -m osymbot run
+
+      - name: State'i kaydet
+        if: always()      # hata durumunda da sağlık sayaçları kaydedilsin
+        run: |
+          if [ -n "$(git status --porcelain data/state.json)" ]; then
+            git config user.name "osym-bot"
+            git config user.email "osym-bot@users.noreply.github.com"
+            git add data/state.json
+            git commit -m "state: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

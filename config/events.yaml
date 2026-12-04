@@ -1,0 +1,19 @@
+# Olay tipleri ve öncelikleri. İlk eşleşen kazanır; Türkçe büyük harfli başlık üzerinde regex.
+# Hiçbiri eşleşmezse: id=other, "🔔 Duyuru", priority=medium.
+# priority: high | medium | low  (MIN_PRIORITY altındakiler gönderilmez; bilinmeyen sınavlarda uygulanmaz)
+
+events:
+  - {id: results,       emoji: "📢", label: "Sonuçlar açıklandı",        priority: high,   patterns: ['SONUÇLARI? AÇIKLANDI', 'SONUÇLAR AÇIKLANDI', 'KURA SONUÇLARI', 'YENİDEN DEĞERLENDİRME SONUÇLARI', '(SINAV|MÜLAKAT|SÖZLÜ SINAV|YAZILI SINAV) SONUÇLARI$']}
+  # "... Yerleştirme Sonuçlarına İlişkin Sayısal Bilgiler" istatistiktir; asıl sonuç duyurusu ayrı gelir → placement'tan önce:
+  - {id: ranking,       emoji: "📊", label: "Sıralama / sayısal bilgiler", priority: medium, patterns: ['SIRALAMALAR', 'SAYISAL BİLGİLER']}
+  # "ÖLÇME, SEÇME VE YERLEŞTİRME MERKEZİ" ifadesi yerleştirme sayılmasın:
+  - {id: placement,     emoji: "🎓", label: "Yerleştirme / tercih",      priority: high,   patterns: ['(?<!SEÇME VE )YERLEŞTİRME', 'TERCİH']}
+  # Geç başvuru, başvuru başladı'dan önce ("Geç Başvurular Alınacak" apply_open'a düşmesin):
+  - {id: late_apply,    emoji: "🕓", label: "Geç başvuru",               priority: high,   patterns: ['GEÇ BAŞVURU']}
+  - {id: apply_extend,  emoji: "⏳", label: "Başvuru süresi uzatıldı",   priority: high,   patterns: ['BAŞVURU SÜRESİNİN UZATILMASI', 'SÜRE(Sİ)? UZATIL', 'SÜRESİ UZATIL']}
+  - {id: apply_open,    emoji: "🟢", label: "Başvurular başladı",        priority: high,   patterns: ['BAŞVURULARIN(IN)? ALINMASI', 'BAŞVURU(LAR)?I? (BAŞLADI|ALINACAK)']}
+  - {id: guide,         emoji: "📘", label: "Kılavuz yayımlandı",        priority: medium, patterns: ['KILAVUZ']}
+  - {id: admit_card,    emoji: "🪪", label: "Giriş belgeleri erişime açıldı", priority: high, patterns: ['GİRİŞ BELGELER', 'SINAV GİRİŞ BELGESİ']}
+  - {id: answer_key,    emoji: "🔑", label: "Soru/cevap anahtarı",       priority: medium, patterns: ['CEVAP ANAHTAR', 'SORU KİTAPÇI', 'CEVAP K[ÂA]ĞITLARI', 'ADAY CEVAPLARI']}
+  - {id: reschedule,    emoji: "🔄", label: "Tarih / değişiklik",        priority: high,   patterns: ['ERTELEN', 'İPTAL', 'DEĞİŞİKLİK', 'TARİHİ DEĞİŞ']}
+  - {id: nufus,         emoji: "🏛️", label: "Nüfus müdürlükleri açık",   priority: low,    patterns: ['NÜFUS MÜDÜRLÜKLERİ']}

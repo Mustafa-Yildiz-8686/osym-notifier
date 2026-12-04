@@ -1,0 +1,36 @@
+name: osym-notifier
+
+services:
+  bot:
+    build: .
+    image: osym-notifier:local
+    container_name: osym-notifier
+    init: true
+    # çökme ve yeniden başlatma sonrası geri gelir; elle durdurulursa kapalı kalır
+    restart: unless-stopped
+    # panelde parola yok: yalnızca bu bilgisayardan erişilir, 127.0.0.1'i kaldırma
+    ports:
+      - "127.0.0.1:3201:3201"
+    environment:
+      TZ: Europe/Istanbul
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:3201/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

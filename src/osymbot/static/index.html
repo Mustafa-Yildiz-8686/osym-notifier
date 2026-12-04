@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÖSYM Bildirim</title>
+<link rel="stylesheet" href="/panel.css">
+<link rel="icon" href="data:,">
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <h1>ÖSYM Bildirim</h1>
+    <nav aria-label="Bölümler">
+      <a href="#durum">Durum</a><a href="#duyurular">Duyurular</a><a href="#telegram">Telegram</a>
+      <a href="#sinavlar">Sınavlar</a><a href="#ayarlar">Ayarlar</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p id="offline" class="notice bad" hidden>Panele ulaşılamıyor. Konteyner çalışıyor mu?</p>
+
+  <section id="p-durum">
+    <div id="next-step" class="notice" hidden></div>
+    <div class="lead">
+      <div><h2 id="headline">Yükleniyor…</h2><p id="subline" class="muted"></p></div>
+      <button id="run" class="primary" disabled>Şimdi kontrol et</button>
+    </div>
+    <p id="run-error" class="notice bad" hidden></p>
+    <dl class="facts">
+      <div><dt>Son başarılı kontrol</dt><dd id="f-last">–</dd></div>
+      <div><dt>Sıradaki kontrol</dt><dd id="f-next">–</dd></div>
+      <div><dt>Takip edilen duyuru</dt><dd id="f-count">–</dd></div>
+      <div><dt>Gönderilen</dt><dd id="f-sent">–</dd></div>
+    </dl>
+    <h3>Son kontroller</h3>
+    <div class="scroll"><table><thead><tr><th>Zaman</th><th>Sonuç</th><th>Yeni</th><th>Gönderilen</th><th>Atlanan</th></tr></thead>
+    <tbody id="history"></tbody></table></div>
+  </section>
+
+  <section id="p-duyurular" hidden>
+    <h2>Duyurular</h2>
+    <div class="filters">
+      <label>Ara <input id="q" type="search" placeholder="Başlık ya da sınav"></label>
+      <label>Durum <select id="q-status">
+        <option value="">Tümü</option><option value="sent">Gönderildi</option><option value="pending">Bekliyor</option>
+        <option value="skipped">Atlandı</option><option value="baseline">Kurulumda vardı</option></select></label>
+      <span id="q-count" class="muted"></span>
+    </div>
+    <ul id="list" class="list"></ul>
+    <button id="more" hidden>Daha fazla göster</button>
+  </section>
+
+  <section id="p-telegram" hidden>
+    <h2>Telegram</h2>
+    <ol class="steps">
+      <li><h3>Botu bağla</h3>
+        <p>Telegram'da <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a>'a
+          <code>/newbot</code> yaz, verdiği token'ı buraya yapıştır. Yalnızca bu iş için yeni bir bot kullan.</p>
+        <p id="bot-state" class="muted"></p>
+        <form id="token-form"><label>Token <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="123456789:AA…"></label>
+          <button class="primary">Kaydet</button></form>
+        <button id="remove" class="link" hidden>Bağlantıyı kaldır</button>
+      </li>
+      <li><h3>Sohbeti seç</h3>
+        <p id="chat-help">Telegram'da botuna <code>/start</code> yaz, sonra sohbetleri bul.</p>
+        <button id="discover">Sohbetleri bul</button>
+        <div id="chats"></div>
+      </li>
+      <li><h3>Dene</h3><p>Seçili sohbetlere kısa bir mesaj gider.</p><button id="test">Test mesajı gönder</button></li>
+      <li id="first-run"><h3>İlk kontrolü başlat</h3>
+        <p>Şu anki duyurular “görüldü” sayılır; bundan sonra yalnızca yeniler gelir.</p>
+        <label>Başlangıç özeti <select id="digest-days"><option value="0">Gönderme</option><option value="3">Son 3 gün</option><option value="7">Son 7 gün</option><option value="14">Son 14 gün</option></select></label>
+        <button id="bootstrap" class="primary">İlk kontrolü başlat</button></li>
+    </ol>
+  </section>
+
+  <section id="p-sinavlar" hidden>
+    <h2>Sınavlar</h2>
+    <p class="muted">Açık olan sınavların yeni duyuruları Telegram'a gelir. Değişiklik bir sonraki kontrolden itibaren geçerli.</p>
+    <h3>Herkese açık</h3><ul id="exams-open" class="exams"></ul>
+    <h3>Mesleğe ya da kitleye özel</h3><ul id="exams-niche" class="exams"></ul>
+  </section>
+
+  <section id="p-ayarlar" hidden>
+    <h2>Ayarlar</h2>
+    <form id="prefs">
+      <label>Günlük kontrol saati <input name="run_time" type="time" required></label>
+      <label>En düşük önem <select name="min_priority">
+        <option value="low">Hepsi (nüfus müdürlükleri dahil)</option><option value="medium">Orta ve üstü</option><option value="high">Yalnızca önemli</option></select></label>
+      <label>Tanınmayan sınavlar <select name="unknown_policy"><option value="send">Gönder</option><option value="skip">Gönderme</option></select></label>
+      <label>Mesleğe özel sınavlar (varsayılan) <select name="niche_policy"><option value="skip">Gönderme</option><option value="send">Gönder</option></select></label>
+      <label>Kaç duyurudan sonra özet olsun <input name="digest_threshold" type="number" min="1" max="20" required></label>
+      <label class="check"><input name="enrich" type="checkbox"> Önemli duyurulara kısa açıklama ekle</label>
+      <div><button class="primary">Kaydet</button></div>
+    </form>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

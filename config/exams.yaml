@@ -1,0 +1,54 @@
+# Sınav sınıflandırma listesi.
+#
+# - Sıra önemlidir: İLK EŞLEŞEN KAZANIR. Özel kurallar genel olanlardan önce gelmeli
+#   (ör. ÖZYES başlığı "YKS" de içerir; ÖZYES kuralı YKS'den önce).
+# - patterns: başlığın Türkçe büyük harfe çevrilmiş hâli üzerinde çalışan regex'ler
+#   ("e-YÖKDİL" → "E-YÖKDİL", "Sınav" → "SINAV"). Kısaltmalar için kenar kontrolü:
+#   (?<![\w])KOD(?![\w])  → "2026-ALES/3" içinde ALES eşleşir, "EKPSS" içinde KPSS eşleşmez.
+# - audience: open = herkes başvurabilir, niche = belirli meslek/kitle.
+# - notify: true (gönder) | false (gönderme) | default (open → gönder, niche → NICHE_POLICY).
+#
+# niche varsayılanları tahmindir; ilgilendiğin sınavın notify değerini true yap (ör. AGS).
+# Yeni bir başlığı denemek için:  python -m osymbot classify "<başlık>"
+
+exams:
+  # --- Özel durumlar önce ---
+  - {id: ozyes,   name: "ÖZYES (YKS Spor Bilimleri Özel Yetenek)", patterns: ['ÖZYES', 'SPOR BİLİMLERİ İÇİN ÖZEL YETENEK'], audience: niche, notify: default}
+  - {id: ekpss,   name: "EKPSS (Engelli Kamu Personeli)", patterns: ['(?<![\w])EKPSS(?![\w])'], audience: niche, notify: default}
+  - {id: ydts,    name: "e-YDTS (Yabancı Dil Olarak Türkçe)", patterns: ['(?<![\w])E-YDTS(?![\w])', '(?<![\w])YDTS(?![\w])', 'YABANCI DİL OLARAK TÜRKÇE'], audience: niche, notify: default}
+
+  # --- Herkese açık ---
+  - {id: yks,     name: "YKS (TYT/AYT/YDT)", patterns: ['(?<![\w])YKS(?![\w])', '(?<![\w])TYT(?![\w])', '(?<![\w])AYT(?![\w])', '(?<![\w])YDT(?![\w])', 'YÜKSEKÖĞRETİM KURUMLARI SINAVI'], audience: open, notify: true}
+  - {id: kpss,    name: "KPSS", patterns: ['(?<![\w])KPSS(?![\w])', 'KAMU PERSONEL SEÇME'], audience: open, notify: true}
+  - {id: ales,    name: "ALES", patterns: ['(?<![\w])ALES(?![\w])', 'AKADEMİK PERSONEL VE LİSANSÜSTÜ'], audience: open, notify: true}
+  - {id: dgs,     name: "DGS (Dikey Geçiş)", patterns: ['(?<![\w])DGS(?![\w])', 'DİKEY GEÇİŞ'], audience: open, notify: true}
+  - {id: yds,     name: "YDS / e-YDS", patterns: ['(?<![\w])E-YDS(?![\w])', '(?<![\w])YDS(?![\w])', 'ELEKTRONİK YABANCI DİL SINAVI'], audience: open, notify: true}
+  - {id: yokdil,  name: "YÖKDİL / e-YÖKDİL", patterns: ['YÖKDİL'], audience: open, notify: true}
+  - {id: etep,    name: "e-TEP (İngilizce Yeterlik)", patterns: ['(?<![\w])E-TEP(?![\w])', 'İNGİLİZCE YETERLİK'], audience: open, notify: true}
+  - {id: msu,     name: "MSÜ (Askerî Öğrenci Aday Belirleme)", patterns: ['(?<![\w])MSÜ(?![\w])', 'ASKER[İÎ] ÖĞRENCİ ADAY'], audience: open, notify: true}
+  # Gerçek sitede görüldü (YKS adı geçmeden yayımlanıyor):
+  - {id: yks_ek,  name: "YKS Ek Yerleştirme", patterns: ['YÜKSEKÖĞRETİM PROGRAMLARI EK YERLEŞTİRME'], audience: open, notify: true}
+
+  # --- Mesleğe / kitleye özel (varsayılan: NICHE_POLICY) ---
+  - {id: tus,     name: "TUS (Tıpta Uzmanlık)", patterns: ['(?<![\w])TUS(?![\w])', 'TIPTA UZMANLIK EĞİTİMİ GİRİŞ'], audience: niche, notify: default}
+  - {id: ydus,    name: "YDUS (Yan Dal Uzmanlık)", patterns: ['(?<![\w])YDUS(?![\w])'], audience: niche, notify: default}
+  - {id: dus,     name: "DUS (Diş Hekimliği Uzmanlık)", patterns: ['(?<![\w])DUS(?![\w])'], audience: niche, notify: default}
+  - {id: eus,     name: "EUS (Eczacılıkta Uzmanlık)", patterns: ['(?<![\w])EUS(?![\w])'], audience: niche, notify: default}
+  - {id: sts,     name: "STS (Yurt dışı diploma denklik seviye tespit)", patterns: ['(?<![\w])STS(?![\w])', 'SEVİYE TESPİT'], audience: niche, notify: default}
+  - {id: hmgs,    name: "HMGS (Hukuk Mesleklerine Giriş)", patterns: ['(?<![\w])HMGS(?![\w])'], audience: niche, notify: default}
+  - {id: iyos,    name: "İYÖS (İdari Yargı Ön Sınavı)", patterns: ['(?<![\w])İYÖS(?![\w])', 'İDARİ YARGI ÖN SINAV'], audience: niche, notify: default}
+  - {id: tryos,   name: "TR-YÖS (Yurt Dışından Öğrenci Kabul)", patterns: ['TR-YÖS', 'YURT DIŞINDAN ÖĞRENCİ KABUL'], audience: niche, notify: default}
+  - {id: meb_ags, name: "MEB-AGS / ÖABT (Öğretmenlik)", patterns: ['(?<![\w])AGS(?![\w])', '(?<![\w])ÖABT(?![\w])'], audience: niche, notify: default}
+  - {id: meb_ekys,name: "MEB-EKYS (Eğitim Kurumları Yöneticiliği)", patterns: ['(?<![\w])EKYS(?![\w])'], audience: niche, notify: default}
+  - {id: guy,     name: "GUY (Gelir Uzman Yardımcılığı)", patterns: ['(?<![\w])GUY(?![\w])', 'GELİR UZMAN YARDIMCILIĞI'], audience: niche, notify: default}
+  - {id: dib,     name: "DİB-MBSTS (Diyanet Mesleki Bilgiler)", patterns: ['MBSTS', 'DİYANET MESLEKİ BİLGİLER'], audience: niche, notify: default}
+  - {id: bitki,   name: "Bitki Koruma Ürünleri Bayi/Toptancılık", patterns: ['BİTKİ KORUMA', '(?<![\w])BKUBTS(?![\w])'], audience: niche, notify: default}
+  - {id: kurum,   name: "Kurum giriş sınavları (Uzman/Denetçi Yardımcılığı vb.)", patterns: ['UZMAN YARDIMCILIĞI', 'DENETÇİ YARDIMCILIĞI', 'MÜFETTİŞ YARDIMCILIĞI', 'SAYIŞTAY', 'ÖLÇME, ?SEÇME VE YERLEŞTİRME MERKEZİ (BAŞKANLIĞI )?(UZMAN|SÖZLEŞMELİ)', 'SÖZLEŞMELİ BİLİŞİM PERSONELİ', '(?<![\w])CBRY(?![\w])'], audience: niche, notify: default}
+
+  # --- 19.11.2026'da canlı sitede görülen ek aileler (hepsi niche) ---
+  - {id: adalet,  name: "Adalet Bakanlığı sınavları (Adli/İdari Yargı, İcra)", patterns: ['ADALET BAKANLIĞI', '(?<![\w])İCRA(?![\w])', 'ADLİ YARGI', 'İDARİ YARGI'], audience: niche, notify: default}
+  - {id: isg,     name: "İSG (İş Sağlığı ve Güvenliği)", patterns: ['(?<![\w])İSG(?![\w])', 'İŞ SAĞLIĞI VE GÜVENLİĞİ'], audience: niche, notify: default}
+  - {id: kaymakam,name: "Kaymakamlık Sınavı", patterns: ['KAYMAKAMLIK'], audience: niche, notify: default}
+  - {id: mtp,     name: "Mühendislik Tamamlama (Teknik Öğretmenler)", patterns: ['MÜHENDİSLİK TAMAMLAMA'], audience: niche, notify: default}
+  - {id: ykds,    name: "YÖK-YKDS (Öncelikli Alanlar Doktora)", patterns: ['(?<![\w])YKDS(?![\w])', 'ÖNCELİKLİ ALANLARDAKİ DOKTORA'], audience: niche, notify: default}
+  - {id: hazirlik,name: "Zorunlu Hazırlık Başarısız Öğrenci Yerleştirme", patterns: ['ZORUNLU YABANCI DİL HAZIRLIK'], audience: niche, notify: default}
