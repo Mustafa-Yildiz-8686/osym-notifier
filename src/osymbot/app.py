@@ -18,6 +18,7 @@ from .notifier import Telegram, TelegramError, digest_chunks, format_digest, for
 from .parser import Announcement, ParseAnomaly, check_counts, parse_announcements, parse_detail_summary, url_key
 from .state import State, secondary_key, utc_now_iso
 from .store import Busy, run_lock
+from .takvim import run_calendar
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ class Stats:
     sent: int = 0
     skipped: dict[str, int] = field(default_factory=dict)
     pending: int = 0
+    reminders: int = 0
 
     def skip(self, reason: str) -> None:
         self.skipped[reason] = self.skipped.get(reason, 0) + 1
@@ -61,6 +63,12 @@ class Stats:
 def years_to_fetch(today) -> list[int]:
     # Ocak'ta önceki yılın sayfası da çekilir (yılbaşı öncesi duyurular kaçmasın).
     return [today.year - 1, today.year] if today.month == 1 else [today.year]
+
+
+def early_year(today) -> int | None:
+    """Yıl sonuna doğru ÖSYM bazı duyuruları yalnızca GELECEK yılın sayfasına koyuyor
+    (ör. 19.11.2026 tarihli KPSS sonuçları yalnızca /Index/2027'deydi)."""
+    return today.year + 1 if today.month >= 10 else None
 
 
 def _alert(sink: Sink, chat_ids: list[str], text: str) -> bool:
@@ -111,12 +119,32 @@ def _run(settings: Settings, *, dry_run: bool = False, classifier: Classifier | 
 
     stats = Stats()
 
+    def calendar(outcome: str) -> bool:
+        """Takvim adımı her kontrolün sonunda çalışır; hatası duyuru kontrolünü etkilemez. False: Telegram hatası."""
+        if html_files or not settings.reminders:
+            return True
+        site_ok = outcome not in ("network", "blocked")  # siteye ulaşılamadıysa son okunan takvim kullanılır
+        try:
+            stats.reminders, failed = run_calendar(
+                state, settings, classifier, sink, chat_ids, fetcher if site_ok else None, now.astimezone(tz),
+                silent=not state.bootstrapped or outcome == "bootstrap",
+                save=(lambda: None) if dry_run else state.save)
+            return not failed
+        except Exception:
+            log.exception("takvim adımı başarısız")
+            return True
+
     def finish(code: int, outcome: str, detail: str = "") -> int:
+        if not dry_run:
+            state.save()
+        if not calendar(outcome) and code == EXIT_OK and outcome != "network":
+            code, outcome = EXIT_TELEGRAM, "telegram"
         if not dry_run:
             state.data["history"] = (state.data.get("history") or [])[-(HISTORY_LIMIT - 1):] + [{
                 "utc": utc_now_iso(now), "trigger": trigger, "outcome": outcome, "detail": detail,
                 "fetched": stats.fetched, "new": stats.new, "sent": stats.sent,
                 "skipped": sum(stats.skipped.values()), "pending": stats.pending,
+                "reminders": stats.reminders,
             }]
             state.save()
         if own_fetcher and fetcher is not None:
@@ -125,6 +153,7 @@ def _run(settings: Settings, *, dry_run: bool = False, classifier: Classifier | 
 
     # ---- 1) çek ----------------------------------------------------------
     pages: list[tuple[int, Page]] = []
+    early: list[Announcement] = []  # gelecek yılın sayfası; sayı kontrolüne girmez
     try:
         if html_files:
             for p in html_files:
@@ -136,6 +165,14 @@ def _run(settings: Settings, *, dry_run: bool = False, classifier: Classifier | 
                 url = f"{settings.base_url}/Duyurular/Index/{year}"
                 page = fetcher.fetch(url, cache.get("etag"), cache.get("last_modified"))
                 pages.append((year, page))
+            extra = early_year(today)
+            if extra:
+                # Ek sayfa: alınamazsa ya da boşsa asıl kontrolü bozmaz, yarın yine denenir.
+                try:
+                    page = fetcher.fetch(f"{settings.base_url}/Duyurular/Index/{extra}")
+                    early = parse_announcements(page.text, settings.base_url, extra)
+                except (FetchError, Disallowed, ParseAnomaly) as exc:
+                    log.warning("%d sayfası okunamadı, atlanıyor: %s", extra, exc)
     except (FetchError, Disallowed) as exc:
         blocked = isinstance(exc, (Blocked, Disallowed))
         log.error("ÖSYM sayfası alınamadı: %s", exc)
@@ -167,6 +204,7 @@ def _run(settings: Settings, *, dry_run: bool = False, classifier: Classifier | 
         # Duyuru verisine dokunma; yalnızca sağlık alanları kaydedilir.
         return finish(EXIT_PARSE_ANOMALY, "anomaly", str(exc))
 
+    announcements.extend(early)
     stats.fetched = len(announcements)
     recovery = health.record_success(state, now)
     if recovery and not _alert(sink, chat_ids, recovery):

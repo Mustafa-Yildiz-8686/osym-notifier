@@ -25,6 +25,7 @@ from .notifier import Telegram, TelegramError, discover_chats
 from .scheduler import Scheduler, next_slot
 from .state import State
 from .store import CHAT_RE, TOKEN_RE, InvalidSetting, validate_preferences
+from .takvim import upcoming
 
 log = logging.getLogger(__name__)
 
@@ -113,6 +114,7 @@ class Panel:
                 "reason": friendly_reason(e.get("reason", "")) if status == "skipped" else "",
             })
         items.sort(key=lambda i: i["published"] or "", reverse=True)
+        cal = st.data.get("calendar") or {}
         return {
             "now": now.isoformat(),
             "telegram": {
@@ -133,7 +135,11 @@ class Panel:
             "preferences": {
                 "run_time": s.run_time, "unknown_policy": s.unknown_policy, "niche_policy": s.niche_policy,
                 "min_priority": s.min_priority, "digest_threshold": s.digest_threshold, "enrich": s.enrich,
-                "bootstrap_digest_days": s.bootstrap_digest_days,
+                "bootstrap_digest_days": s.bootstrap_digest_days, "reminders": s.reminders,
+            },
+            "calendar": {
+                "updated": cal.get("fetched_utc"), "failures": cal.get("failures") or 0,
+                "rows": upcoming(st, base.with_overrides(s.exam_notify), s, now.astimezone(ZoneInfo(s.tz)).date()),
             },
             "exams": [{"id": x.id, "name": x.name, "audience": x.audience, "file_notify": x.notify,
                        "override": s.exam_notify.get(x.id)} for x in base.exams],

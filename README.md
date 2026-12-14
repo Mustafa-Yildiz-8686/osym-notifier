@@ -11,7 +11,7 @@
 
 <sub>🇬🇧 A self-hosted bot that checks the public announcements page of ÖSYM (Turkey's national exam
 agency) once a day, classifies new announcements by exam and event, and sends the relevant ones to your own
-Telegram bot. Runs in Docker with a small local web panel. Docs are in Turkish.</sub>
+Telegram bot. It also reads the official exam calendar and reminds you the day before applications open and close. Runs in Docker with a small local web panel. Docs are in Turkish.</sub>
 
 </div>
 
@@ -24,16 +24,24 @@ Telegram bot. Runs in Docker with a small local web panel. Docs are in Turkish.<
 🔗 https://osym.gov.tr/...
 ```
 
+```text
+⏰ YKS (TYT/AYT/YDT) — başvurular yarın başlıyor
+• 2027-YKS 1. Oturum (TYT) (sınav: 19.06.2027)
+📝 Başvuru: 04.02.2027 – 02.03.2027
+🕓 Geç başvuru: 16.03.2027 10:00 – 18.03.2027 23:59
+```
+
 ## ✨ Özellikler
 
 - **Kendi botun, kendi bilgisayarın.** Hiçbir sunucuya üyelik yok; Telegram'da kendi botunu oluşturur, kendi bilgisayarında çalıştırırsın.
+- **Başvuru hatırlatmaları.** ÖSYM sınav takvimini her gün okur; başvurudan bir gün önce ⏰, son günden bir gün önce ⚠️, takvimdeki bir tarih değişirse 🔄 mesaj gönderir.
 - **Akıllı filtre.** YKS, KPSS, ALES, DGS, YDS, YÖKDİL, e-TEP, MSÜ gibi herkese açık sınavlar varsayılan olarak gelir. TUS, DUS, HMGS, AGS gibi mesleğe özel sınavları panelden tek tıkla açarsın.
 - **Olay türüne göre etiket.** 🟢 başvuru, 🪪 giriş belgesi, 🔑 cevap anahtarı, 📢 sonuç…; önemsiz duyurular (ör. açık tutulacak nüfus müdürlükleri) varsayılan olarak gelmez.
 - **Yeni sınavı kaçırmazsın.** Hiçbir kurala uymayan duyuru yine de `❓ Sınıflandırılamadı` etiketiyle gelir.
-- **Web paneli.** Telegram kurulumu, sınav seçimi, kontrol saati, son kontroller ve tüm duyurular tek sayfada: <http://localhost:3201>.
+- **Web paneli.** Telegram kurulumu, sınav seçimi, başvuru takvimi, kontrol saati, son kontroller ve tüm duyurular tek sayfada: <http://localhost:3201>.
 - **Kapalı kalan bilgisayara dayanıklı.** Kontrol saatinde bilgisayar kapalıysa açılınca telafi eder; siteye ya da Telegram'a ulaşılamazsa 10, 30 ve 60 dakika sonra tekrar dener.
 - **Kendini izler.** Site üst üste ulaşılamazsa ya da sayfa yapısı değişirse sana `⚠️` uyarısı gönderir (günde en fazla bir kez).
-- **Siteye saygılı.** Günde bir istek; yalnızca herkese açık duyuru sayfası. Kimlik bilgisi istemez, AİS'e ya da sonuç sistemlerine asla bağlanmaz.
+- **Siteye saygılı.** Günde birkaç sayfa isteği; yalnızca herkese açık duyuru ve takvim sayfaları. Kimlik bilgisi istemez, AİS'e ya da sonuç sistemlerine asla bağlanmaz.
 
 > [!IMPORTANT]
 > **Resmî bir ÖSYM ürünü değildir.** Bildirimler gecikebilir ya da eksik olabilir; kesin bilgi için her zaman [osym.gov.tr](https://osym.gov.tr).
@@ -103,7 +111,8 @@ osym.gov.tr/Duyurular/Index/<yıl>  →  ayrıştır  →  yeni mi?  →  sınav
                                                     (data/state.json)        (config/*.yaml)          (panel ayarları)
 ```
 
-- Yılın tüm duyuruları tek sayfada olduğu için günde **bir istek** yeterli (Ocak'ta önceki yılın sayfası da okunur).
+- Yılın tüm duyuruları tek sayfada olduğu için günde **bir sayfa** yeterli. Ocak'ta önceki yılın, Ekim–Aralık'ta gelecek yılın sayfası da okunur; ÖSYM yıl sonuna doğru bazı duyuruları yalnızca oraya koyuyor.
+- **Takvim:** Her kontrolün sonunda [sınav takvimi](https://osym.gov.tr/Sayfa/SinavTakvimi) okunur. Hatırlatma günü bilgisayar kapalıysa mesaj, başvuru bitmediyse ilk kontrolde gelir. Siteye ulaşılamazsa son okunan takvim kullanılır; 3 gün okunamazsa uyarı gelir. Hatırlatmalar **Sınavlar** bölümünde açık olan sınavlar içindir; hepsini **Ayarlar**'dan kapatabilirsin.
 - Her duyuru URL'si ve başlık+tarih özeti saklanır; aynı duyuru iki farklı adresle görünse de bir kez gönderilir.
 - Telegram'a ulaşamayan duyuru "gönderildi" sayılmaz, sonraki denemede tekrar gönderilir.
 - Sayfada duyuru bulunamazsa ya da sayı yarıdan fazla düşerse kayıtlara dokunulmaz ve uyarı gönderilir.
@@ -185,6 +194,7 @@ Panelden kaydedilen ayarlar `.env`'i ve ortam değişkenlerini ezer.
 | `DIGEST_THRESHOLD` | `3` | Bundan fazla yeni duyuru varsa tek tek değil özet olarak gönder |
 | `MAX_ITEMS_PER_MESSAGE` | `8` | Özet mesaj başına en fazla duyuru |
 | `ENRICH` | `false` | Yüksek öncelikli duyurulara detay sayfasından kısa metin ekle |
+| `REMINDERS` | `true` | Başvuru hatırlatmaları ve takvim değişikliği bildirimleri |
 | `HTTP_USER_AGENT` | `osym-telegram-bot/1.0 (kisisel kullanim)` | İstersen iletişim bilgini ekle |
 | `STATE_PATH` | `data/state.json` | State dosyası |
 | `RUN_TIME` | `12:00` | Günlük kontrol saati (yalnızca `serve`) |
@@ -218,9 +228,9 @@ pip install -e '.[dev]'
 pytest
 ```
 
-Testler internete çıkmaz: kayıtlı gerçek bir ÖSYM sayfası ([`tests/fixtures/`](tests/fixtures)) ve sahte bir Telegram kullanılır.
+Testler internete çıkmaz: kayıtlı gerçek ÖSYM sayfaları ([`tests/fixtures/`](tests/fixtures)) ve sahte bir Telegram kullanılır.
 
 ## 📄 Lisans
 
 [MIT](LICENSE). Bağımlılıklar ve test verisi hakkında notlar: [THIRD_PARTY.md](THIRD_PARTY.md).
-Test için saklanan duyuru sayfasının içeriği ÖSYM'ye aittir.
+Test için saklanan duyuru ve takvim sayfalarının içeriği ÖSYM'ye aittir.

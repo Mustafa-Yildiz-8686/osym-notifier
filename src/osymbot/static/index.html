@@ -13,7 +13,7 @@
   <div class="wrap bar">
     <h1>ÖSYM Bildirim</h1>
     <nav aria-label="Bölümler">
-      <a href="#durum">Durum</a><a href="#duyurular">Duyurular</a><a href="#telegram">Telegram</a>
+      <a href="#durum">Durum</a><a href="#duyurular">Duyurular</a><a href="#takvim">Takvim</a><a href="#telegram">Telegram</a>
       <a href="#sinavlar">Sınavlar</a><a href="#ayarlar">Ayarlar</a>
     </nav>
   </div>
@@ -35,7 +35,7 @@
       <div><dt>Gönderilen</dt><dd id="f-sent">–</dd></div>
     </dl>
     <h3>Son kontroller</h3>
-    <div class="scroll"><table><thead><tr><th>Zaman</th><th>Sonuç</th><th>Yeni</th><th>Gönderilen</th><th>Atlanan</th></tr></thead>
+    <div class="scroll"><table><thead><tr><th>Zaman</th><th>Sonuç</th><th>Yeni</th><th>Gönderilen</th><th>Atlanan</th><th>Hatırlatma</th></tr></thead>
     <tbody id="history"></tbody></table></div>
   </section>
 
@@ -50,6 +50,15 @@
     </div>
     <ul id="list" class="list"></ul>
     <button id="more" hidden>Daha fazla göster</button>
+  </section>
+
+  <section id="p-takvim" hidden>
+    <h2>Başvuru takvimi</h2>
+    <p class="muted">Açık olan sınavlar için başvurudan bir gün önce, son günden bir gün önce ve tarih değişirse Telegram'a mesaj gelir. Tarihler ÖSYM'nin <a href="https://osym.gov.tr/Sayfa/SinavTakvimi" target="_blank" rel="noopener noreferrer">sınav takviminden</a> her gün okunur.</p>
+    <p id="cal-state" class="muted"></p>
+    <label class="check"><input id="cal-all" type="checkbox"> Bildirimi kapalı sınavları da göster</label>
+    <div class="scroll"><table><thead><tr><th>Sınav</th><th>Başvuru</th><th>Geç başvuru</th><th>Sınav tarihi</th></tr></thead>
+    <tbody id="cal"></tbody></table></div>
   </section>
 
   <section id="p-telegram" hidden>
@@ -78,7 +87,7 @@
 
   <section id="p-sinavlar" hidden>
     <h2>Sınavlar</h2>
-    <p class="muted">Açık olan sınavların yeni duyuruları Telegram'a gelir. Değişiklik bir sonraki kontrolden itibaren geçerli.</p>
+    <p class="muted">Açık olan sınavların yeni duyuruları ve başvuru hatırlatmaları Telegram'a gelir. Değişiklik bir sonraki kontrolden itibaren geçerli.</p>
     <h3>Herkese açık</h3><ul id="exams-open" class="exams"></ul>
     <h3>Mesleğe ya da kitleye özel</h3><ul id="exams-niche" class="exams"></ul>
   </section>
@@ -92,6 +101,7 @@
       <label>Tanınmayan sınavlar <select name="unknown_policy"><option value="send">Gönder</option><option value="skip">Gönderme</option></select></label>
       <label>Mesleğe özel sınavlar (varsayılan) <select name="niche_policy"><option value="skip">Gönderme</option><option value="send">Gönder</option></select></label>
       <label>Kaç duyurudan sonra özet olsun <input name="digest_threshold" type="number" min="1" max="20" required></label>
+      <label class="check"><input name="reminders" type="checkbox"> Başvuru hatırlatmaları gönder</label>
       <label class="check"><input name="enrich" type="checkbox"> Önemli duyurulara kısa açıklama ekle</label>
       <div><button class="primary">Kaydet</button></div>
     </form>

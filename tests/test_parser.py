@@ -61,6 +61,8 @@ def test_check_counts_drop_below_half():
         check_counts({2026: 200}, {"2026": 481})
     # Yeni yıl sayfası (önceki sayısı yok) boş olabilir; önceki yıl doluysa sorun değil.
     check_counts({2026: 481, 2027: 0}, {"2026": 481})
+    # Ocak başında yeni yıl sayfasındaki birkaç duyurunun oynaması anomali değil.
+    check_counts({2026: 481, 2027: 2}, {"2026": 481, "2027": 5})
 
 
 @pytest.mark.parametrize("text,expected", [

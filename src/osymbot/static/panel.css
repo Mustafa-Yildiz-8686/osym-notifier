@@ -34,7 +34,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}.check{flex-dir
 .sent,.ok{color:var(--good)}.pending,.warn{color:var(--warn)}.fail{color:var(--bad)}
 .exams li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 16px;border-bottom:1px solid var(--line)}
 .steps{padding-left:22px}.steps li{padding-bottom:20px}.steps h3{margin:0 0 4px}.steps p{margin:0 0 10px}
-#chats label{margin:10px 0}
+#chats label,#p-takvim .check{margin:10px 0}
 #first-run label{margin-bottom:12px;align-items:flex-start}
 #prefs{display:grid;gap:18px;max-width:420px;margin-top:18px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .15s}

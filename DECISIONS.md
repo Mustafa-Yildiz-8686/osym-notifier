@@ -14,7 +14,7 @@ Tasarım sırasında verilen kararlar ve canlı sitenin beklenenden farklı çı
 - **Aynı duyuru iki URL ile listede**: ör. `/2026-guy2-ile-...-mudurlukleri` ve `/...-mudurlukleri-20261117143822082` (aynı başlık, aynı tarih). İkincil anahtar (başlık+tarih) bunları teke indiriyor: 481 kayıt → 474 benzersiz.
 - **Liste tarihi ≠ detay tarihi olabiliyor** (ALES/3: listede 18 Kasım, detayda 19 Kasım). Liste tarihi esas alındı.
 - **Detay sayfası** gövdesinin başı `<meta name="description">` içinde (`DUYURU (19 Kasım 2026) <başlık> <gövde>`), site bunu ~200 karakterde kesiyor. `ENRICH=true` bu metni kullanır; 300 karakter hedefi pratikte ~150–200.
-- **Takvim sayfası** gerçek adresi `/Sayfa/SinavTakvimi` (eski `TR,8797/takvim.html` değil). Takvim modülü (opsiyonel) **uygulanmadı**.
+- **Takvim sayfası** gerçek adresi `/Sayfa/SinavTakvimi` (eski `TR,8797/takvim.html` değil). Takvim modülü sonradan eklendi (aşağıda).
 - **GitHub Actions'tan deneme yapılmadı.** Örnek workflow `examples/` altında; ilk elle tetiklemede (`workflow_dispatch`) 403/boş gövde gelirse ev bilgisayarı/VPS + Docker ya da cron kullan.
 - **Barındırma kararı:** önerilen kurulum Docker (panel + zamanlayıcı). cron/systemd ve Actions alternatif; Actions'ta IP engeli riski README'de belirtildi.
 
@@ -50,7 +50,7 @@ Tasarım sırasında verilen kararlar ve canlı sitenin beklenenden farklı çı
 - **Proje kökü** (`config/`, `.env`, `data/`): `OSYMBOT_HOME` > çalışma dizini (içinde `config/exams.yaml` varsa) > kaynak ağacı. Paket yolundan türetmek `pip install .` (Actions) ile kırılıyordu.
 - **selectolax lexbor** arka ucu kullanıldı (selectolax 1.0'da eski `modest` arka ucu kaldırıldı).
 - **osym-mcp'den kod alınmadı** (bkz. THIRD_PARTY.md); ayrıştırıcı doğrudan canlı HTML'e göre yazıldı.
-- **Takvim, sıcak gün modu ve .ics uygulanmadı** (opsiyoneldi). `ENRICH` uygulandı (varsayılan kapalı).
+- **Sıcak gün modu ve .ics uygulanmadı** (opsiyoneldi). `ENRICH` uygulandı (varsayılan kapalı).
 
 ## Docker ve web paneli (2 Aralık 2026)
 
@@ -64,3 +64,15 @@ Tasarım sırasında verilen kararlar ve canlı sitenin beklenenden farklı çı
 - **State her gönderimden sonra yazılır.** Önceden yalnızca sonda yazılıyordu; gönderim ortasında kapanınca mesajlar tekrar gidebilirdi.
 - **Toparlanma mesajı** gönderilemezse sonraki çalıştırmada tekrar denenir.
 - **Açılış/uyanma beklemesi:** konteyner yeni başladığında ya da bilgisayar uykudan uyandığında (tick'ler arası > 5 dk) zamanlayıcı 2 dk bekler. 3 ve 4 Aralık'ta kaçan kontrol uyanır uyanmaz başlayıp DNS/bağlantı hatası almıştı (10 dk sonraki tekrar kurtarıyordu).
+- **Gelecek yılın sayfası (14 Aralık 2026):** 19–23 Kasım 2026 tarihli 5 duyuru (ör. KPSS Ortaöğretim sonuçları) yalnızca `/Duyurular/Index/2027` sayfasındaydı, 2026'da yoktu. Ekim–Aralık'ta o sayfa da okunur; okunamazsa asıl kontrol etkilenmez ve sayısı sağlamlık kontrolüne girmez.
+- **%50 kuralı** yalnızca önceki sayı en az 20 ise uygulanır; Ocak başında birkaç duyurunun oynaması yanlış alarm verip gönderimi durdurmasın.
+
+## Başvuru takvimi ve hatırlatmalar (14 Aralık 2026)
+
+- **Kaynak** `/Sayfa/SinavTakvimi` (~1,8 MB, tüm yıllar tek sayfada): `#stTakvimListBody .st-takvim-list-row`, hücreler `data-label` ile bulunur. 2027'nin 58 satırının hepsinde başvuru ve sınav tarihi vardı; çoğunda saat yoktu.
+- **Üç mesaj:** başvurudan bir gün önce, son günden bir gün önce, tarih değişince. Ön başvurusu olan sınavlarda ön başvuru için de aynısı. Geç başvuru ayrı hatırlatılmaz, mesajın içinde yazılır (ÖSYM o gün ayrıca duyuru yayımlıyor, o da gelir).
+- **Kaçan gün:** hatırlatma o güne değil döneme bağlıdır; dönem sürdükçe ilk kontrolde gider ("sürüyor" / "bugün son gün"). Anahtar `satır|dönem|tür|tarih` olduğundan bir kez gider, tarih değişirse yeni tarih için yeniden gider.
+- **Değişiklik** yalnızca gün bazında ve geleceği olan açık sınavlar için bildirilir; ÖSYM'nin sonradan saat eklemesi mesaj üretmez. Adı değişen satır (aynı sınav, aynı başlangıç) "çıkarıldı" sayılmaz. Yeni eklenen satır bildirilmez, hatırlatması zamanında gelir.
+- **Duyuru kontrolünden bağımsız:** takvim hatası duyuruları etkilemez. Site o an ulaşılamıyorsa takvim istenmez ama hatırlatmalar son okunan takvimle gider.
+- **Sağlamlık:** başvuru tarihi hiç bulunamazsa ya da gelecekteki başvurular yarıdan fazla azalırsa eski takvim korunur. 3 gün üst üste okunamazsa bir kez uyarı gider.
+- **`DGUY`** (Devlet Gelir Uzman Yardımcılığı) `guy` kuralına, "Yabancı Dil Hazırlık" `hazirlik` kuralına eklendi; takvimde bu adlarla geçiyorlar.

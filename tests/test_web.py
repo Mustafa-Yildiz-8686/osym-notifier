@@ -216,3 +216,20 @@ def test_history_and_digest_status(settings, live_html):
     h = st.data["history"][-1]
     assert (h["outcome"], h["trigger"], h["fetched"]) == ("bootstrap", "manual", 481)
     assert st.seen["/2026-ales3-sinava-giris-belgeleri-erisime-acildi"]["sent"] is True
+
+
+def test_calendar_in_snapshot_and_reminder_setting(ctx):
+    setup_telegram(ctx)
+    st = State.load(ctx.load().state_path)
+    row = {"pre": [], "late": [], "exam": ["2999-03-01"]}
+    st.data["calendar"] = {"fetched_utc": "2026-12-14T10:00:00Z", "rows": {
+        "A": {"name": "2999-KPSS", "apply": ["2999-01-04", "2999-01-07"], **row},
+        "B": {"name": "2999-TUS", "apply": ["2999-01-02", "2999-01-07"], **row},
+        "C": {"name": "2020-KPSS", "apply": ["2020-01-02", "2020-01-07"], **row}}}
+    st.save()
+    cal = json.loads(ctx("GET", "/api/state")[1])["calendar"]
+    assert [(r["name"], r["on"]) for r in cal["rows"]] == [("2999-TUS", False), ("2999-KPSS", True)]
+    assert cal["rows"][1]["apply"] == "04.01.2999 – 07.01.2999" and cal["rows"][1]["exam_date"] == "01.03.2999"
+    assert ctx.load().reminders is True
+    assert ctx("POST", "/api/preferences", {"reminders": False})[0] == 200 and ctx.load().reminders is False
+    assert ctx("POST", "/api/preferences", {"reminders": "evet"})[0] == 400

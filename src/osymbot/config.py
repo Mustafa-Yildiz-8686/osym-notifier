@@ -78,6 +78,7 @@ class Settings:
     max_items_per_message: int = 8
     digest_threshold: int = 3
     enrich: bool = False
+    reminders: bool = True
     run_time: str = "12:00"
     exam_notify: dict[str, str] = field(default_factory=dict)
     chat_names: dict[str, str] = field(default_factory=dict)
@@ -123,6 +124,7 @@ class Settings:
             max_items_per_message=max(1, int(get("MAX_ITEMS_PER_MESSAGE", "8"))),
             digest_threshold=max(1, int(get("DIGEST_THRESHOLD", "3"))),
             enrich=_bool(get("ENRICH", "false")),
+            reminders=_bool(get("REMINDERS", "true")),
             run_time=run_time,
             user_agent=ua,
             state_path=state_path,

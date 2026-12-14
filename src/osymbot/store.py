@@ -24,7 +24,8 @@ CHOICES = {
     "min_priority": ("high", "medium", "low"),
 }
 INT_RANGES = {"digest_threshold": (1, 20), "max_items_per_message": (1, 20), "bootstrap_digest_days": (0, 30)}
-PREFERENCE_KEYS = (*CHOICES, *INT_RANGES, "run_time", "enrich")
+BOOLS = ("enrich", "reminders")
+PREFERENCE_KEYS = (*CHOICES, *INT_RANGES, "run_time", *BOOLS)
 
 
 class InvalidSetting(ValueError):
@@ -63,9 +64,9 @@ def validate_preferences(values: dict) -> dict:
         elif key == "run_time":
             if not isinstance(v, str) or not TIME_RE.match(v):
                 raise InvalidSetting("Saat SS:DD biçiminde olmalı (ör. 12:00)")
-        elif key == "enrich":
+        elif key in BOOLS:
             if not isinstance(v, bool):
-                raise InvalidSetting("enrich true/false olmalı")
+                raise InvalidSetting(f"{key} true/false olmalı")
         else:
             raise InvalidSetting(f"bilinmeyen ayar: {key}")
         out[key] = v

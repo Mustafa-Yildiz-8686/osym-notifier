@@ -44,6 +44,8 @@ def _empty() -> dict:
         "last_alert_utc": None,
         "alert_active": False,
         "history": [],
+        "calendar": {},
+        "reminders": {},
         "seen": {},
     }
 

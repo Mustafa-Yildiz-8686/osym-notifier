@@ -53,9 +53,9 @@ function render() {
   $("history").replaceChildren(...(st.history.length ? st.history.map((h) => {
     const [label, cls] = OUTCOME[h.outcome] || [h.outcome, ""];
     return el("tr", {}, el("td", { textContent: when(h.utc) }), el("td", { textContent: label, className: cls, title: h.detail || "" }),
-      el("td", { textContent: h.new }), el("td", { textContent: h.sent }), el("td", { textContent: h.skipped }));
-  }) : [el("tr", {}, el("td", { colSpan: 5, textContent: "Henüz kontrol yapılmadı." }))]));
-  renderList(); renderTelegram(); renderExams(); if (!prefsDirty) renderPrefs();
+      el("td", { textContent: h.new }), el("td", { textContent: h.sent }), el("td", { textContent: h.skipped }), el("td", { textContent: h.reminders ?? "–" }));
+  }) : [el("tr", {}, el("td", { colSpan: 6, textContent: "Henüz kontrol yapılmadı." }))]));
+  renderList(); renderCalendar(); renderTelegram(); renderExams(); if (!prefsDirty) renderPrefs();
 }
 function renderList() {
   const q = $("q").value.trim().toLocaleLowerCase("tr"), s = $("q-status").value;
@@ -82,6 +82,16 @@ function chatRows(chats) {
     }));
     return el("label", { className: "check" }, box, `${name || "Sohbet"} (${id})`);
   }));
+}
+function renderCalendar() {
+  const c = S.calendar, rows = c.rows.filter((r) => r.on || $("cal-all").checked);
+  $("cal-state").textContent = !S.preferences.reminders ? "Hatırlatmalar kapalı. Ayarlar bölümünden açabilirsin."
+    : c.updated ? `Son okuma: ${when(c.updated)}.${c.failures ? ` Takvim ${c.failures} gündür okunamıyor; son okunan tarihler kullanılıyor.` : ""}`
+      : "Takvim bir sonraki kontrolde okunacak.";
+  $("cal").replaceChildren(...(rows.length ? rows.map((r) => el("tr", { className: r.on ? "" : "muted" },
+    el("td", { textContent: r.name }), el("td", { textContent: (r.pre ? `Ön başvuru: ${r.pre}; ` : "") + r.apply }),
+    el("td", { textContent: r.late || "–" }), el("td", { textContent: r.exam_date || "–" })))
+    : [el("tr", {}, el("td", { colSpan: 4, textContent: "Gösterilecek başvuru yok." }))]));
 }
 let found = [];
 function renderTelegram() {
@@ -118,6 +128,7 @@ addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
 $("run").addEventListener("click", (e) => act(e.currentTarget, () => post("/api/run")));
 $("q").addEventListener("input", () => { limit = 50; if (S) renderList(); });
 $("q-status").addEventListener("change", () => { limit = 50; if (S) renderList(); });
+$("cal-all").addEventListener("change", () => { if (S) renderCalendar(); });
 $("more").addEventListener("click", () => { limit += 100; renderList(); });
 $("token-form").addEventListener("submit", (e) => { e.preventDefault(); act(e.submitter, async () => { const r = await post("/api/telegram/token", { token: $("token").value }); $("token").value = ""; found = []; return r; }); });
 $("remove").addEventListener("click", (e) => { if (confirm("Telegram bağlantısı kaldırılsın mı? Bildirimler durur.")) act(e.currentTarget, async () => { const r = await post("/api/telegram/remove"); found = []; return r; }); });
@@ -126,7 +137,7 @@ $("test").addEventListener("click", (e) => act(e.currentTarget, () => post("/api
 $("bootstrap").addEventListener("click", (e) => act(e.currentTarget, async () => { await post("/api/preferences", { bootstrap_digest_days: Number($("digest-days").value) }); const r = await post("/api/run"); location.hash = "durum"; return r; }));
 $("prefs").addEventListener("input", () => { prefsDirty = true; });
 $("prefs").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target.elements; act(e.submitter, async () => {
-  const r = await post("/api/preferences", { run_time: f.run_time.value, min_priority: f.min_priority.value, unknown_policy: f.unknown_policy.value, niche_policy: f.niche_policy.value, digest_threshold: Number(f.digest_threshold.value), enrich: f.enrich.checked });
+  const r = await post("/api/preferences", { run_time: f.run_time.value, min_priority: f.min_priority.value, unknown_policy: f.unknown_policy.value, niche_policy: f.niche_policy.value, digest_threshold: Number(f.digest_threshold.value), enrich: f.enrich.checked, reminders: f.reminders.checked });
   prefsDirty = false; return r; }); });
 route(); refresh();
 (function poll() { setTimeout(async () => { if (!document.hidden) await refresh(); poll(); }, S && S.status.running ? 2000 : 10000); })();

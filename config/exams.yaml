@@ -40,7 +40,7 @@ exams:
   - {id: tryos,   name: "TR-YÖS (Yurt Dışından Öğrenci Kabul)", patterns: ['TR-YÖS', 'YURT DIŞINDAN ÖĞRENCİ KABUL'], audience: niche, notify: default}
   - {id: meb_ags, name: "MEB-AGS / ÖABT (Öğretmenlik)", patterns: ['(?<![\w])AGS(?![\w])', '(?<![\w])ÖABT(?![\w])'], audience: niche, notify: default}
   - {id: meb_ekys,name: "MEB-EKYS (Eğitim Kurumları Yöneticiliği)", patterns: ['(?<![\w])EKYS(?![\w])'], audience: niche, notify: default}
-  - {id: guy,     name: "GUY (Gelir Uzman Yardımcılığı)", patterns: ['(?<![\w])GUY(?![\w])', 'GELİR UZMAN YARDIMCILIĞI'], audience: niche, notify: default}
+  - {id: guy,     name: "GUY (Gelir Uzman Yardımcılığı)", patterns: ['(?<![\w])D?GUY(?![\w])', 'GELİR UZMAN YARDIMCILIĞI'], audience: niche, notify: default}
   - {id: dib,     name: "DİB-MBSTS (Diyanet Mesleki Bilgiler)", patterns: ['MBSTS', 'DİYANET MESLEKİ BİLGİLER'], audience: niche, notify: default}
   - {id: bitki,   name: "Bitki Koruma Ürünleri Bayi/Toptancılık", patterns: ['BİTKİ KORUMA', '(?<![\w])BKUBTS(?![\w])'], audience: niche, notify: default}
   - {id: kurum,   name: "Kurum giriş sınavları (Uzman/Denetçi Yardımcılığı vb.)", patterns: ['UZMAN YARDIMCILIĞI', 'DENETÇİ YARDIMCILIĞI', 'MÜFETTİŞ YARDIMCILIĞI', 'SAYIŞTAY', 'ÖLÇME, ?SEÇME VE YERLEŞTİRME MERKEZİ (BAŞKANLIĞI )?(UZMAN|SÖZLEŞMELİ)', 'SÖZLEŞMELİ BİLİŞİM PERSONELİ', '(?<![\w])CBRY(?![\w])'], audience: niche, notify: default}
@@ -51,4 +51,4 @@ exams:
   - {id: kaymakam,name: "Kaymakamlık Sınavı", patterns: ['KAYMAKAMLIK'], audience: niche, notify: default}
   - {id: mtp,     name: "Mühendislik Tamamlama (Teknik Öğretmenler)", patterns: ['MÜHENDİSLİK TAMAMLAMA'], audience: niche, notify: default}
   - {id: ykds,    name: "YÖK-YKDS (Öncelikli Alanlar Doktora)", patterns: ['(?<![\w])YKDS(?![\w])', 'ÖNCELİKLİ ALANLARDAKİ DOKTORA'], audience: niche, notify: default}
-  - {id: hazirlik,name: "Zorunlu Hazırlık Başarısız Öğrenci Yerleştirme", patterns: ['ZORUNLU YABANCI DİL HAZIRLIK'], audience: niche, notify: default}
+  - {id: hazirlik,name: "Zorunlu Hazırlık Başarısız Öğrenci Yerleştirme", patterns: ['YABANCI DİL HAZIRLIK'], audience: niche, notify: default}

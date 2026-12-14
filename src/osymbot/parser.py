@@ -34,6 +34,9 @@ _TR_DATE = re.compile(r"(\d{1,2})\s+([^\W\d_]+)\s+(\d{4})")
 _NUM_DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b")
 
 
+MIN_PREVIOUS = 20
+
+
 class ParseAnomaly(Exception):
     """Sayfa yapısı değişmiş / beklenenden çok az kayıt."""
 
@@ -127,6 +130,7 @@ def check_counts(counts: dict[int, int], previous: dict[int, int] | dict[str, in
 
     - Toplam 0 → anomali.
     - Bir yılın sayısı önceki çalıştırmadaki sayısının %50'sinden azsa → anomali.
+      Önceki sayı MIN_PREVIOUS'tan azsa bakılmaz: Ocak başında 5 → 2 gibi oynamalar yapı değişikliği değildir.
       (Yeni yıl sayfasının ilk günlerde boş olması normaldir; önceki sayısı olmayan yıl kontrol edilmez.)
     """
     total = sum(counts.values())
@@ -135,7 +139,7 @@ def check_counts(counts: dict[int, int], previous: dict[int, int] | dict[str, in
     prev = {int(k): int(v) for k, v in (previous or {}).items()}
     for y, n in counts.items():
         p = prev.get(y)
-        if p and n < p * 0.5:
+        if p and p >= MIN_PREVIOUS and n < p * 0.5:
             raise ParseAnomaly(f"{y} sayfasında {n} duyuru var, önceki çalıştırmada {p} vardı (%50 altı)")
 
 

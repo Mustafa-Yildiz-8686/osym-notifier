@@ -11,6 +11,9 @@ from osymbot.fetcher import FetchError, Page
 from osymbot.notifier import TelegramError
 
 NOW = datetime(2026, 11, 20, 9, 0, tzinfo=timezone.utc)  # 12:00 İstanbul
+CALENDAR = ('<table><tbody id="stTakvimListBody"><tr class="st-takvim-list-row"><td>'
+            '<div class="st-takvim-list-sinav-adi">2020-KPSS</div></td>'
+            '<td data-label="Başvuru Tarihi">01.01.2020<br>02.01.2020</td></tr></tbody></table>')
 MARKER = '<div class="duyuru-list" id="duyuru-kartlar">'
 
 
@@ -30,14 +33,21 @@ class FakeFetcher:
     def __init__(self, pages):
         self.pages = pages  # {year: html | Exception}
         self.requested = []
+        self.calendar_requests = 0
 
     def load_robots(self, cache):
         return {"fetched_utc": "2026-11-20T09:00:00Z", "text": None}
 
     def fetch(self, url, etag=None, last_modified=None):
+        if url.endswith("/Sayfa/SinavTakvimi"):
+            self.calendar_requests += 1
+            v = self.pages.get("takvim", CALENDAR)
+            if isinstance(v, Exception):
+                raise v
+            return Page(url, 200, v)
         self.requested.append(url)
         year = int(url.rsplit("/", 1)[-1])
-        v = self.pages[year]
+        v = self.pages.get(year, FetchError("sayfa yok"))
         if isinstance(v, Exception):
             raise v
         return Page(url, 200, v)
@@ -235,3 +245,27 @@ def test_january_fetches_previous_year_too(settings, live_html):
     rc, tg, f = go(settings, {2026: live_html, 2027: empty_2027}, now=jan)
     assert rc == EXIT_OK
     assert [u.rsplit("/", 1)[-1] for u in f.requested] == ["2026", "2027"]
+
+
+def test_announcement_only_on_next_years_page_is_sent(settings, live_html):
+    go(settings, live_html)
+    early = f"<html><body>{MARKER}{NEW_OPEN}</div></body></html>"
+    rc, tg, f = go(settings, {2026: live_html, 2027: early})
+    assert rc == EXIT_OK and len(tg.sent) == 1
+    assert [u.rsplit("/", 1)[-1] for u in f.requested] == ["2026", "2027"]
+    # Ertesi gün 2026 sayfasında da görünürse tekrar gitmez.
+    assert go(settings, {2026: inject(live_html, NEW_OPEN), 2027: early})[1].sent == []
+
+
+def test_next_years_page_problems_do_not_break_the_run(settings, live_html):
+    go(settings, live_html)
+    for bad in (FetchError("HTTP 404"), "<html><body>liste yok</body></html>"):
+        rc, tg, _ = go(settings, {2026: inject(live_html, NEW_OPEN), 2027: bad})
+        assert rc == EXIT_OK
+    d = json.loads(settings.state_path.read_text(encoding="utf-8"))
+    assert list(d["last_counts"]) == ["2026"] and d["consecutive_failures"] == 0
+
+
+def test_next_years_page_not_requested_before_october(settings, live_html):
+    _, _, f = go(settings, live_html, now=datetime(2026, 9, 30, 9, 0, tzinfo=timezone.utc))
+    assert len(f.requested) == 1

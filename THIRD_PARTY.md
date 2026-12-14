@@ -20,4 +20,5 @@ türev işin ticari olmaması gerektiğini bu dosyaya yazın.
 ## Test fixture'ı
 
 `tests/fixtures/duyurular_20261119.html`, ÖSYM'nin herkese açık duyuru sayfasının (osym.gov.tr/Duyurular/Index)
-19.11.2026 tarihli kopyasıdır; yalnızca çevrimdışı test amacıyla saklanır. İçerik ÖSYM'ye aittir.
+19.11.2026 tarihli kopyasıdır. `tests/fixtures/takvim_20261214.html`, herkese açık sınav takviminin (osym.gov.tr/Sayfa/SinavTakvimi)
+14.12.2026 tarihli kopyasından yalnızca 2027 satırlarını içerir. İkisi de yalnızca çevrimdışı test amacıyla saklanır. İçerik ÖSYM'ye aittir.
